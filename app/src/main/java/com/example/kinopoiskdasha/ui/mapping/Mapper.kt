@@ -8,10 +8,9 @@ import com.example.kinopoiskdasha.ui.model.ImageItem
 import com.example.kinopoiskdasha.ui.model.MovieDetailUi
 import com.example.kinopoiskdasha.ui.model.MovieUi
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toJavaLocalDateTime
+import java.time.Instant
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-import java.time.LocalDateTime as JavaLocalDateTime
 import javax.inject.Inject
 
 fun Frame.mapToImageItem() = ImageItem(
@@ -41,13 +40,12 @@ fun Movie.mapToDetailUi() = MovieDetailUi(
 class DateTimeMapper @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    fun map(dateTime: LocalDateTime): String {
-        val current = JavaLocalDateTime.now()
-        val old = dateTime.toJavaLocalDateTime()
+    fun map(dateTime: ZonedDateTime): String {
+        val current = Instant.now()
 
-        val days = ChronoUnit.DAYS.between(old, current).toInt()
-        val hours = ChronoUnit.HOURS.between(old, current).toInt()
-        val minutes = ChronoUnit.MINUTES.between(old, current).toInt()
+        val days = ChronoUnit.DAYS.between(dateTime, current).toInt()
+        val hours = ChronoUnit.HOURS.between(dateTime, current).toInt()
+        val minutes = ChronoUnit.MINUTES.between(dateTime, current).toInt()
 
         return when {
             days > 0 -> mapToDays(days)

@@ -20,11 +20,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import timber.log.Timber
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
+
 
 data class LoginUiState(
     val emailValue: String = "",
@@ -135,7 +135,8 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun getCurrentTime() =
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        Instant.now().atZone(ZoneId.of("Russia/Moscow"))
+
 
     companion object {
         private const val TAG = "LoginViewModel"
