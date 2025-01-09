@@ -9,6 +9,7 @@ import com.example.kinopoiskdasha.ui.model.MovieDetailUi
 import com.example.kinopoiskdasha.ui.model.MovieUi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
@@ -40,8 +41,8 @@ fun Movie.mapToDetailUi() = MovieDetailUi(
 class DateTimeMapper @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    fun map(dateTime: ZonedDateTime): String {
-        val current = Instant.now()
+    fun map(dateTime: LocalDateTime): String {
+        val current = LocalDateTime.now()
 
         val days = ChronoUnit.DAYS.between(dateTime, current).toInt()
         val hours = ChronoUnit.HOURS.between(dateTime, current).toInt()

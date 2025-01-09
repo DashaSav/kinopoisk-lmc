@@ -1,5 +1,6 @@
 package com.example.kinopoiskdasha.ui.screens.login
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kinopoiskdasha.data.UserRepository
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import timber.log.Timber
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -57,25 +59,29 @@ class LoginViewModel @Inject constructor(
 
     init {
         scope.launch {
-            val currentUser = userRepository.getUser()
+            try {
+                val currentUser = userRepository.getUser()
 
-            when (currentUser) {
-                is Result.Error -> {
-                    currentUser.error.message?.let {
-                        labels.send(LoginLabel.Exception(it))
+                when (currentUser) {
+                    is Result.Error -> {
+                        currentUser.error.message?.let {
+                            labels.send(LoginLabel.Exception(it))
+                        }
+                    }
+
+                    is Result.Success -> {
+                        val lastLogin = mapper.map(currentUser.value.lastSuccessfulLogin)
+                        _uiState.update {
+                            it.copy(
+                                currentUser = currentUser.value,
+                                emailValue = currentUser.value.email,
+                                lastSuccessfulLogin = lastLogin
+                            )
+                        }
                     }
                 }
-
-                is Result.Success -> {
-                    val lastLogin = mapper.map(currentUser.value.lastSuccessfulLogin)
-                    _uiState.update {
-                        it.copy(
-                            currentUser = currentUser.value,
-                            emailValue = currentUser.value.email,
-                            lastSuccessfulLogin = lastLogin
-                        )
-                    }
-                }
+            } catch (e: Throwable) {
+                e.printStackTrace()
             }
         }
     }
@@ -134,9 +140,7 @@ class LoginViewModel @Inject constructor(
         labels.send(LoginLabel.OnNavigateToMovies)
     }
 
-    private fun getCurrentTime() =
-        Instant.now().atZone(ZoneId.of("Russia/Moscow"))
-
+    private fun getCurrentTime() = LocalDateTime.now()
 
     companion object {
         private const val TAG = "LoginViewModel"
